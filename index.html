@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MRCS MCQ Practice</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --yellow: #f39c12;
+    --text: #e8eaf6;
+    --text2: #8892b0;
+    --text3: #4a5580;
+    --radius: 10px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-stats {
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .nav-stats span { color: var(--accent); font-weight: 600; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; max-width: 680px; margin: 0 auto; padding: 20px 16px 80px; }
+  .screen.active { display: block; }
+
+  /* ── HOME ── */
+  .home-header {
+    text-align: center;
+    padding: 28px 0 24px;
+  }
+  .home-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .home-header p {
+    color: var(--text2);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .menu-card:hover, .menu-card:active { border-color: var(--accent); background: var(--surface2); }
+  .menu-card .icon { font-size: 24px; margin-bottom: 8px; }
+  .menu-card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
+  .menu-card p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .menu-card.full { grid-column: 1/-1; display: flex; align-items: center; gap: 14px; }
+  .menu-card.full .icon { font-size: 28px; margin: 0; }
+  .menu-card.full .card-text h3 { font-size: 15px; }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0 0;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat-box .val { font-size: 22px; font-weight: 800; color: var(--accent); }
+  .stat-box .lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* ── SETUP SCREEN ── */
+  .setup-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .btn-back {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+  .setup-header h2 { font-size: 18px; font-weight: 700; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin: 18px 0 8px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .topic-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    text-align: left;
+    transition: all 0.12s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .topic-btn.selected { background: var(--surface2); border-color: var(--accent); color: var(--text); }
+  .topic-btn .cnt { font-size: 11px; color: var(--text3); }
+  .topic-btn.selected .cnt { color: var(--accent); }
+
+  .size-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .size-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text2);
+    transition: all 0.12s;
+  }
+  .size-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mode-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+  }
+  .mode-btn .mode-icon { font-size: 22px; margin-bottom: 6px; }
+  .mode-btn h4 { font-size: 14px; font-weight: 700; color: var(--text); }
+  .mode-btn p { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .mode-btn.selected { border-color: var(--accent); background: var(--surface2); }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .quiz-progress-text { font-size: 13px; color: var(--text2); }
+  .quiz-topic-badge {
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    color: var(--text2);
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .question-stem {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.12s;
+    line-height: 1.5;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+  .option-btn:disabled { cursor: default; }
+  .option-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .option-btn.correct { border-color: var(--green); background: rgba(46,204,113,0.08); }
+  .option-btn.correct .option-label { background: var(--green); border-color: var(--green); color: #fff; }
+  .option-btn.wrong { border-color: var(--red); background: rgba(231,76,60,0.08); }
+  .option-btn.wrong .option-label { background: var(--red); border-color: var(--red); color: #fff; }
+  .option-btn.selected-correct { border-color: var(--green); background: rgba(46,204,113,0.12); }
+
+  .explanation-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text2);
+    display: none;
+  }
+  .explanation-box.show { display: block; }
+  .explanation-box strong { color: var(--accent); display: block; margin-bottom: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .quiz-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-flag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .btn-flag.flagged { border-color: var(--yellow); color: var(--yellow); }
+  .btn-next {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  .btn-next.show { display: block; }
+
+  /* Exam mode submit */
+  .btn-submit-exam {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    border-radius: var(--radius);
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.12s;
+    display: none;
+  }
+  .btn-submit-exam.show { display: block; }
+  .btn-submit-exam:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SESSION REPORT ── */
+  .report-header {
+    text-align: center;
+    padding: 24px 0 20px;
+  }
+  .report-score-ring {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0%, var(--surface2) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    position: relative;
+  }
+  .report-score-ring::before {
+    content: '';
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: var(--bg);
+    position: absolute;
+  }
+  .report-score-val {
+    position: relative;
+    z-index: 1;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .report-grade {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .report-sub { font-size: 13px; color: var(--text2); }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .report-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+  .report-stat .v { font-size: 20px; font-weight: 800; }
+  .report-stat .l { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .report-stat.green .v { color: var(--green); }
+  .report-stat.red .v { color: var(--red); }
+  .report-stat.yellow .v { color: var(--yellow); }
+
+  .topic-breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+  }
+  .topic-breakdown h3 { font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .topic-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .topic-row .name { font-size: 13px; min-width: 130px; color: var(--text); }
+  .topic-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .topic-bar-fill { height: 100%; border-radius: 4px; }
+  .topic-row .pct { font-size: 12px; font-weight: 700; min-width: 38px; text-align: right; }
+
+  .flagged-review {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+  }
+  .flagged-review h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.5px; }
+  .flagged-item {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-size: 13px;
+  }
+  .flagged-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .flagged-item .fi-stem { color: var(--text); margin-bottom: 4px; }
+  .flagged-item .fi-ans { font-size: 12px; color: var(--text2); }
+  .flagged-item .fi-ans span { color: var(--green); }
+
+  .report-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .btn-secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── ANALYTICS ── */
+  .analytics-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .analytics-card h3 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text2);
+    margin-bottom: 14px;
+  }
+
+  .weak-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .weak-item:last-child { border-bottom: none; }
+  .weak-item .wi-name { font-size: 14px; }
+  .weak-item .wi-right { display: flex; align-items: center; gap: 10px; }
+  .weak-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .weak-badge.red { background: rgba(231,76,60,0.15); color: var(--red); }
+  .weak-badge.yellow { background: rgba(243,156,18,0.15); color: var(--yellow); }
+  .weak-badge.green { background: rgba(46,204,113,0.15); color: var(--green); }
+  .wi-pct { font-size: 14px; font-weight: 700; }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-item:last-child { border-bottom: none; }
+  .hi-left .hi-date { font-size: 12px; color: var(--text2); }
+  .hi-left .hi-desc { font-size: 13px; margin-top: 2px; }
+  .hi-score { font-size: 15px; font-weight: 800; }
+
+  .streak-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .streak-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .streak-dot.active { background: var(--accent); color: #fff; }
+  .streak-dot.inactive { background: var(--surface2); color: var(--text3); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .bnav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px 12px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text3);
+    font-size: 10px;
+    gap: 4px;
+    transition: color 0.12s;
+  }
+  .bnav-btn .bicon { font-size: 20px; }
+  .bnav-btn.active { color: var(--accent); }
+
+  /* ── LOADING ── */
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--surface2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { color: var(--text2); font-size: 14px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+  }
+  .empty-state .big { font-size: 36px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  @media (max-width: 400px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .topic-grid { grid-template-columns: 1fr; }
+    .report-grid { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Loading question bank…</p>
+</div>
+
+<nav>
+  <div class="nav-logo">MRCS MCQ</div>
+  <div class="nav-stats" id="nav-stats"></div>
+</nav>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <h1>MRCS MCQ Practice</h1>
+    <p id="home-subtitle">eMRCS 2024 · Vols 1–4</p>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-box"><div class="val" id="stat-total">–</div><div class="lbl">Total Qs</div></div>
+    <div class="stat-box"><div class="val" id="stat-done">–</div><div class="lbl">Attempted</div></div>
+    <div class="stat-box"><div class="val" id="stat-avg">–</div><div class="lbl">Avg Score</div></div>
+  </div>
+  <div class="menu-grid" style="margin-top:20px;">
+    <div class="menu-card" onclick="goSetup('session')">
+      <div class="icon">📝</div>
+      <h3>Session</h3>
+      <p>10–50 Qs by topic</p>
+    </div>
+    <div class="menu-card" onclick="goSetup('topic')">
+      <div class="icon">📚</div>
+      <h3>Topic Drill</h3>
+      <p>Focus one topic</p>
+    </div>
+    <div class="menu-card full" onclick="goSetup('weak')">
+      <div class="icon">⚠️</div>
+      <div class="card-text">
+        <h3>Weak Areas</h3>
+        <p>Auto-pulls your lowest scoring topics</p>
+      </div>
+    </div>
+    <div class="menu-card full" onclick="showScreen('analytics')">
+      <div class="icon">📊</div>
+      <div class="card-text">
+        <h3>Analytics</h3>
+        <p>Performance by topic · History · Streaks</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup">
+  <div class="setup-header">
+    <button class="btn-back" onclick="showScreen('home')">← Back</button>
+    <h2 id="setup-title">Session Setup</h2>
+  </div>
+
+  <div id="setup-topic-section">
+    <div class="section-label">Topic</div>
+    <div class="topic-grid" id="topic-grid"></div>
+  </div>
+
+  <div id="setup-size-section">
+    <div class="section-label">Questions</div>
+    <div class="size-row">
+      <button class="size-btn selected" onclick="selectSize(10)">10</button>
+      <button class="size-btn" onclick="selectSize(20)">20</button>
+      <button class="size-btn" onclick="selectSize(30)">30</button>
+      <button class="size-btn" onclick="selectSize(50)">50</button>
+    </div>
+  </div>
+
+  <div class="section-label">Mode</div>
+  <div class="mode-row">
+    <div class="mode-btn selected" onclick="selectMode('study')" id="mode-study">
+      <div class="mode-icon">📖</div>
+      <h4>Study</h4>
+      <p>Feedback after each question</p>
+    </div>
+    <div class="mode-btn" onclick="selectMode('exam')" id="mode-exam">
+      <div class="mode-icon">🎯</div>
+      <h4>Exam</h4>
+      <p>Feedback at end only</p>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="start-btn" onclick="startSession()">Start Session</button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-top">
+    <div class="quiz-progress-text" id="quiz-progress">Q 1 of 10</div>
+    <div class="quiz-topic-badge" id="quiz-topic-badge">Anatomy</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+  <div class="question-stem" id="question-stem">Loading…</div>
+  <div class="options-list" id="options-list"></div>
+  <div class="explanation-box" id="explanation-box"><strong>Explanation</strong><span id="explanation-text"></span></div>
+
+  <div class="quiz-actions">
+    <button class="btn-flag" id="flag-btn" onclick="toggleFlag()">🚩 Flag</button>
+    <button class="btn-next show" id="next-btn" onclick="nextQuestion()">Next →</button>
+  </div>
+  <button class="btn-submit-exam" id="submit-exam-btn" onclick="submitExam()">Submit Exam</button>
+</div>
+
+<!-- REPORT -->
+<div class="screen" id="screen-report">
+  <div class="report-header">
+    <div class="report-score-ring" id="score-ring">
+      <div class="report-score-val" id="score-pct">0%</div>
+    </div>
+    <div class="report-grade" id="report-grade">–</div>
+    <div class="report-sub" id="report-sub">–</div>
+  </div>
+  <div class="report-grid">
+    <div class="report-stat green"><div class="v" id="rpt-correct">0</div><div class="l">Correct</div></div>
+    <div class="report-stat red"><div class="v" id="rpt-wrong">0</div><div class="l">Wrong</div></div>
+    <div class="report-stat yellow"><div class="v" id="rpt-flagged">0</div><div class="l">Flagged</div></div>
+  </div>
+  <div class="topic-breakdown" id="topic-breakdown"></div>
+  <div class="flagged-review" id="flagged-review" style="display:none"></div>
+  <div class="report-actions">
+    <button class="btn-primary" onclick="goSetup('session')">New Session</button>
+    <button class="btn-secondary" onclick="drillWeak()">Drill Weak Areas</button>
+    <button class="btn-secondary" onclick="showScreen('home')">Home</button>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="screen" id="screen-analytics">
+  <div class="setup-header">
+    <button class="btn-back" onclick="showScreen('home')">← Back</button>
+    <h2>Analytics</h2>
+  </div>
+  <div id="analytics-content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="bnav-btn active" onclick="showScreen('home')" id="bnav-home">
+    <span class="bicon">🏠</span>Home
+  </button>
+  <button class="bnav-btn" onclick="goSetup('session')" id="bnav-session">
+    <span class="bicon">📝</span>Practice
+  </button>
+  <button class="bnav-btn" onclick="goSetup('weak')" id="bnav-weak">
+    <span class="bicon">⚠️</span>Weak
+  </button>
+  <button class="bnav-btn" onclick="showScreen('analytics')" id="bnav-analytics">
+    <span class="bicon">📊</span>Stats
+  </button>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let QUESTIONS = [];
+let setupMode = 'session';   // session | topic | weak
+let selectedTopics = ['All'];
+let selectedSize = 10;
+let selectedMode = 'study';  // study | exam
+let session = null;
+// session: { questions[], current, answers[], flags[], mode, startTime }
+
+// ─── STORAGE ─────────────────────────────────────────────
+function saveData(key, val) { try { localStorage.setItem('mrcs_'+key, JSON.stringify(val)); } catch(e){} }
+function loadData(key, def) { try { const v=localStorage.getItem('mrcs_'+key); return v?JSON.parse(v):def; } catch(e){ return def; } }
+
+let history = loadData('history', []);       // [{date,mode,topics,score,total,topicBreakdown}]
+let topicStats = loadData('topicStats', {}); // {topic:{attempted,correct}}
+let streakDays = loadData('streakDays', []); // ['2024-06-01',...]
+
+// ─── BOOT ────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  try {
+    const res = await fetch('questions.json');
+    QUESTIONS = await res.json();
+    document.getElementById('loading').style.display = 'none';
+    initHome();
+    buildTopicGrid();
+    updateNavStats();
+  } catch(e) {
+    document.getElementById('loading').innerHTML = '<p style="color:#e74c3c;padding:20px;text-align:center">Failed to load questions.json<br>Make sure the file is in the same folder.</p>';
+  }
+});
+
+function getAllTopics() {
+  const counts = {};
+  QUESTIONS.forEach(q => { counts[q.topic] = (counts[q.topic]||0)+1; });
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+}
+
+// ─── SCREENS ─────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  // bottom nav
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  const map = {home:'bnav-home',analytics:'bnav-analytics'};
+  if(map[id]) document.getElementById(map[id]).classList.add('active');
+  // hide bottom nav during quiz
+  document.getElementById('bottom-nav').style.display = id==='quiz' ? 'none' : 'flex';
+  window.scrollTo(0,0);
+}
+
+// ─── HOME ────────────────────────────────────────────────
+function initHome() {
+  document.getElementById('stat-total').textContent = QUESTIONS.length.toLocaleString();
+  const attempted = Object.values(topicStats).reduce((a,t)=>a+t.attempted,0);
+  const correct   = Object.values(topicStats).reduce((a,t)=>a+t.correct,0);
+  document.getElementById('stat-done').textContent = attempted || '0';
+  document.getElementById('stat-avg').textContent  = attempted ? Math.round(correct/attempted*100)+'%' : '–';
+}
+
+function updateNavStats() {
+  const attempted = Object.values(topicStats).reduce((a,t)=>a+t.attempted,0);
+  const correct   = Object.values(topicStats).reduce((a,t)=>a+t.correct,0);
+  document.getElementById('nav-stats').innerHTML = attempted
+    ? `<span>${attempted}</span> done · <span>${Math.round(correct/attempted*100)}%</span> avg`
+    : `${QUESTIONS.length} questions`;
+}
+
+// ─── SETUP ───────────────────────────────────────────────
+function goSetup(mode) {
+  setupMode = mode;
+  selectedTopics = ['All'];
+  selectedSize = 10;
+  selectedMode = 'study';
+  document.getElementById('setup-title').textContent =
+    mode==='topic'   ? 'Topic Drill' :
+    mode==='weak'    ? 'Weak Area Drill' : 'Session Setup';
+
+  // Topic section
+  const topicSection = document.getElementById('setup-topic-section');
+  const sizeSection  = document.getElementById('setup-size-section');
+
+  if(mode==='weak') {
+    topicSection.style.display = 'none';
+    sizeSection.style.display  = 'block';
+    selectedTopics = getWeakTopics(5);
+  } else {
+    topicSection.style.display = 'block';
+    sizeSection.style.display  = mode==='session' ? 'block' : 'none';
+    if(mode==='topic') selectedSize = 999;
+  }
+
+  // Reset UI
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.size-btn')[0].classList.add('selected');
+  selectMode('study');
+  buildTopicGrid();
+  showScreen('setup');
+}
+
+function buildTopicGrid() {
+  const grid = document.getElementById('topic-grid');
+  grid.innerHTML = '';
+  const topics = getAllTopics();
+
+  // All button
+  const allBtn = document.createElement('button');
+  allBtn.className = 'topic-btn selected';
+  allBtn.dataset.topic = 'All';
+  allBtn.innerHTML = `<span>All Topics</span><span class="cnt">${QUESTIONS.length}</span>`;
+  allBtn.onclick = () => toggleTopic('All', allBtn);
+  grid.appendChild(allBtn);
+
+  topics.forEach(([topic, count]) => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn';
+    btn.dataset.topic = topic;
+    const stats = topicStats[topic];
+    const pct = stats && stats.attempted ? Math.round(stats.correct/stats.attempted*100) : null;
+    const badge = pct!==null ? ` <span style="font-size:10px;color:${pct<60?'#e74c3c':pct<75?'#f39c12':'#2ecc71'}">${pct}%</span>` : '';
+    btn.innerHTML = `<span>${topic}${badge}</span><span class="cnt">${count}</span>`;
+    btn.onclick = () => toggleTopic(topic, btn);
+    if(setupMode==='weak' && selectedTopics.includes(topic)) {
+      btn.classList.add('selected');
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function toggleTopic(topic, btn) {
+  if(topic==='All') {
+    selectedTopics = ['All'];
+    document.querySelectorAll('.topic-btn').forEach(b=>{
+      b.classList.toggle('selected', b.dataset.topic==='All');
+    });
+  } else {
+    // Deselect All
+    const allBtn = document.querySelector('.topic-btn[data-topic="All"]');
+    if(allBtn) allBtn.classList.remove('selected');
+    if(selectedTopics.includes('All')) selectedTopics=[];
+    if(selectedTopics.includes(topic)) {
+      selectedTopics = selectedTopics.filter(t=>t!==topic);
+      btn.classList.remove('selected');
+      if(selectedTopics.length===0) { selectedTopics=['All']; if(allBtn)allBtn.classList.add('selected'); }
+    } else {
+      selectedTopics.push(topic);
+      btn.classList.add('selected');
+    }
+  }
+}
+
+function selectSize(n) {
+  selectedSize = n;
+  document.querySelectorAll('.size-btn').forEach(b=>{
+    b.classList.toggle('selected', parseInt(b.textContent)===n);
+  });
+}
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.getElementById('mode-study').classList.toggle('selected', mode==='study');
+  document.getElementById('mode-exam').classList.toggle('selected', mode==='exam');
+}
+
+// ─── SESSION ─────────────────────────────────────────────
+function getFilteredQuestions() {
+  if(selectedTopics.includes('All')) return [...QUESTIONS];
+  return QUESTIONS.filter(q=>selectedTopics.includes(q.topic));
+}
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function startSession() {
+  let pool = getFilteredQuestions();
+  if(pool.length===0) { alert('No questions for selected topics.'); return; }
+  pool = shuffle(pool);
+  const n = setupMode==='topic' ? pool.length : Math.min(selectedSize, pool.length);
+  session = {
+    questions: pool.slice(0,n),
+    current: 0,
+    answers: new Array(n).fill(null),
+    flags: new Array(n).fill(false),
+    mode: selectedMode,
+    startTime: Date.now()
+  };
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function getWeakTopics(n) {
+  const entries = Object.entries(topicStats)
+    .filter(([,s])=>s.attempted>=3)
+    .map(([t,s])=>([t, s.correct/s.attempted]))
+    .sort((a,b)=>a[1]-b[1]);
+  if(entries.length===0) return ['All'];
+  return entries.slice(0,n).map(e=>e[0]);
+}
+
+// ─── RENDER QUESTION ─────────────────────────────────────
+function renderQuestion() {
+  const q = session.questions[session.current];
+  const total = session.questions.length;
+  const idx = session.current;
+
+  document.getElementById('quiz-progress').textContent = `Q ${idx+1} of ${total}`;
+  document.getElementById('quiz-topic-badge').textContent = q.topic;
+  document.getElementById('progress-fill').style.width = `${(idx/total)*100}%`;
+  document.getElementById('question-stem').textContent = q.stem;
+
+  // Options
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const labels = ['A','B','C','D','E'];
+  Object.entries(q.options).forEach(([label, text]) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.label = label;
+    btn.innerHTML = `<span class="option-label">${label}</span><span>${text}</span>`;
+    btn.onclick = () => selectAnswer(label);
+    // If already answered (back nav)
+    if(session.answers[idx]) {
+      btn.disabled = true;
+      applyAnswerStyle(btn, label, session.answers[idx], q.correct);
+    }
+    list.appendChild(btn);
+  });
+
+  // Explanation
+  const expBox = document.getElementById('explanation-box');
+  const expTxt = document.getElementById('explanation-text');
+  if(session.answers[idx] && session.mode==='study') {
+    expTxt.textContent = q.explanation || 'No explanation available.';
+    expBox.classList.add('show');
+  } else {
+    expBox.classList.remove('show');
+  }
+
+  // Flag
+  const flagBtn = document.getElementById('flag-btn');
+  flagBtn.classList.toggle('flagged', session.flags[idx]);
+  flagBtn.textContent = session.flags[idx] ? '🚩 Flagged' : '🚩 Flag';
+
+  // Buttons
+  const nextBtn = document.getElementById('next-btn');
+  const submitBtn = document.getElementById('submit-exam-btn');
+  const isLast = idx === total-1;
+
+  if(session.mode==='study') {
+    nextBtn.classList.toggle('show', !!session.answers[idx]);
+    nextBtn.textContent = isLast ? 'Finish →' : 'Next →';
+    submitBtn.classList.remove('show');
+  } else {
+    // Exam mode: always show next if answered
+    nextBtn.classList.toggle('show', !!session.answers[idx] && !isLast);
+    nextBtn.textContent = 'Next →';
+    // Show submit only on last question if answered
+    submitBtn.classList.toggle('show', isLast && !!session.answers[idx]);
+  }
+}
+
+function applyAnswerStyle(btn, label, chosen, correct) {
+  if(label===correct) {
+    btn.classList.add('correct');
+  } else if(label===chosen) {
+    btn.classList.add('wrong');
+  }
+}
+
+function selectAnswer(label) {
+  if(session.answers[session.current]) return; // already answered
+  session.answers[session.current] = label;
+
+  const q = session.questions[session.current];
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    applyAnswerStyle(btn, btn.dataset.label, label, q.correct);
+  });
+
+  // Update topic stats
+  if(!topicStats[q.topic]) topicStats[q.topic]={attempted:0,correct:0};
+  topicStats[q.topic].attempted++;
+  if(label===q.correct) topicStats[q.topic].correct++;
+  saveData('topicStats', topicStats);
+
+  if(session.mode==='study') {
+    const expBox = document.getElementById('explanation-box');
+    document.getElementById('explanation-text').textContent = q.explanation || 'No explanation available.';
+    expBox.classList.add('show');
+  }
+
+  const isLast = session.current === session.questions.length-1;
+  const nextBtn = document.getElementById('next-btn');
+  const submitBtn = document.getElementById('submit-exam-btn');
+
+  if(session.mode==='study') {
+    nextBtn.classList.add('show');
+    nextBtn.textContent = isLast ? 'Finish →' : 'Next →';
+  } else {
+    if(!isLast) nextBtn.classList.add('show');
+    if(isLast) submitBtn.classList.add('show');
+  }
+}
+
+function toggleFlag() {
+  session.flags[session.current] = !session.flags[session.current];
+  const btn = document.getElementById('flag-btn');
+  btn.classList.toggle('flagged', session.flags[session.current]);
+  btn.textContent = session.flags[session.current] ? '🚩 Flagged' : '🚩 Flag';
+}
+
+function nextQuestion() {
+  if(session.current < session.questions.length-1) {
+    session.current++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  } else {
+    finishSession();
+  }
+}
+
+function submitExam() { finishSession(); }
+
+// ─── REPORT ──────────────────────────────────────────────
+function finishSession() {
+  const qs = session.questions;
+  const total = qs.length;
+  let correct = 0;
+  const topicMap = {};
+
+  qs.forEach((q,i) => {
+    const ans = session.answers[i];
+    const isCorrect = ans === q.correct;
+    if(isCorrect) correct++;
+    if(!topicMap[q.topic]) topicMap[q.topic]={correct:0,total:0};
+    topicMap[q.topic].total++;
+    if(isCorrect) topicMap[q.topic].correct++;
+  });
+
+  const pct = Math.round(correct/total*100);
+  const grade = pct>=80?'Excellent 🏆':pct>=65?'Good 👍':pct>=50?'Pass ✓':'Needs Work ⚠️';
+  const flagged = session.flags.filter(Boolean).length;
+  const duration = Math.round((Date.now()-session.startTime)/60000);
+
+  // Save history
+  const entry = {
+    date: new Date().toLocaleDateString(),
+    mode: session.mode,
+    topics: selectedTopics,
+    score: correct,
+    total,
+    pct,
+    topicBreakdown: topicMap,
+    duration
+  };
+  history.unshift(entry);
+  if(history.length>50) history = history.slice(0,50);
+  saveData('history', history);
+
+  // Streak
+  const today = new Date().toISOString().slice(0,10);
+  if(!streakDays.includes(today)) { streakDays.push(today); saveData('streakDays', streakDays); }
+
+  // Render report
+  const ring = document.getElementById('score-ring');
+  ring.style.background = `conic-gradient(${pct>=65?'#4f8ef7':'#e74c3c'} ${pct*3.6}deg, #22263a 0deg)`;
+  document.getElementById('score-pct').textContent = pct+'%';
+  document.getElementById('report-grade').textContent = grade;
+  document.getElementById('report-sub').textContent = `${correct}/${total} correct · ${duration} min · ${session.mode} mode`;
+  document.getElementById('rpt-correct').textContent = correct;
+  document.getElementById('rpt-wrong').textContent = total-correct;
+  document.getElementById('rpt-flagged').textContent = flagged;
+
+  // Topic breakdown
+  const tb = document.getElementById('topic-breakdown');
+  tb.innerHTML = '<h3>Topic Breakdown</h3>';
+  Object.entries(topicMap).sort((a,b)=>a[1].correct/a[1].total - b[1].correct/b[1].total).forEach(([topic,s])=>{
+    const p = Math.round(s.correct/s.total*100);
+    const color = p>=75?'#2ecc71':p>=50?'#f39c12':'#e74c3c';
+    tb.innerHTML += `
+      <div class="topic-row">
+        <span class="name">${topic}</span>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${p}%;background:${color}"></div></div>
+        <span class="pct" style="color:${color}">${p}%</span>
+      </div>`;
+  });
+
+  // Flagged items
+  const fr = document.getElementById('flagged-review');
+  const flaggedQs = qs.filter((_,i)=>session.flags[i]);
+  if(flaggedQs.length>0) {
+    fr.style.display='block';
+    fr.innerHTML='<h3>🚩 Flagged for Review</h3>';
+    flaggedQs.forEach((q,i)=>{
+      const idx = qs.indexOf(q);
+      const chosen = session.answers[idx];
+      const isOk = chosen===q.correct;
+      fr.innerHTML+=`<div class="flagged-item">
+        <div class="fi-stem">${q.stem.slice(0,80)}…</div>
+        <div class="fi-ans">Your answer: ${chosen||'–'} · Correct: <span>${q.correct} — ${q.correct_text}</span></div>
+      </div>`;
+    });
+  } else {
+    fr.style.display='none';
+  }
+
+  showScreen('report');
+  updateNavStats();
+  initHome();
+}
+
+function drillWeak() {
+  goSetup('weak');
+  showScreen('setup');
+}
+
+// ─── ANALYTICS ───────────────────────────────────────────
+function renderAnalytics() {
+  const el = document.getElementById('analytics-content');
+  const attempted = Object.values(topicStats).reduce((a,t)=>a+t.attempted,0);
+  const correct   = Object.values(topicStats).reduce((a,t)=>a+t.correct,0);
+
+  if(attempted===0) {
+    el.innerHTML=`<div class="empty-state"><div class="big">📊</div><p>Complete your first session to see analytics.</p></div>`;
+    return;
+  }
+
+  // Streak
+  const today = new Date();
+  const last7 = Array.from({length:7},(_,i)=>{
+    const d=new Date(today); d.setDate(d.getDate()-6+i);
+    return d.toISOString().slice(0,10);
+  });
+  let streakHTML=`<div class="analytics-card"><h3>Study Streak</h3><div class="streak-row">`;
+  last7.forEach(d=>{
+    const active=streakDays.includes(d);
+    const label=new Date(d).toLocaleDateString('en',{weekday:'short'}).slice(0,1);
+    streakHTML+=`<div class="streak-dot ${active?'active':'inactive'}">${label}</div>`;
+  });
+  streakHTML+=`</div></div>`;
+
+  // Topic performance
+  const topicRows = Object.entries(topicStats)
+    .filter(([,s])=>s.attempted>0)
+    .sort((a,b)=>a[1].correct/a[1].attempted - b[1].correct/b[1].attempted)
+    .map(([topic,s])=>{
+      const p=Math.round(s.correct/s.attempted*100);
+      const badge=p<60?'red':p<75?'yellow':'green';
+      const label=p<60?'WEAK':p<75?'OK':'STRONG';
+      return `<div class="weak-item">
+        <div class="wi-name">${topic}</div>
+        <div class="wi-right">
+          <span class="weak-badge ${badge}">${label}</span>
+          <span class="wi-pct" style="color:${p<60?'#e74c3c':p<75?'#f39c12':'#2ecc71'}">${p}%</span>
+        </div>
+      </div>`;
+    }).join('');
+
+  // History
+  const histHTML = history.slice(0,10).map(h=>`
+    <div class="history-item">
+      <div class="hi-left">
+        <div class="hi-date">${h.date} · ${h.mode} mode · ${h.duration||'?'}min</div>
+        <div class="hi-desc">${Array.isArray(h.topics)&&!h.topics.includes('All') ? h.topics.join(', ') : 'All Topics'} · ${h.total} Qs</div>
+      </div>
+      <div class="hi-score" style="color:${h.pct>=65?'#2ecc71':'#e74c3c'}">${h.pct}%</div>
+    </div>`).join('');
+
+  el.innerHTML = `
+    ${streakHTML}
+    <div class="analytics-card">
+      <h3>Performance by Topic</h3>
+      ${topicRows || '<p style="color:var(--text2);font-size:13px">No data yet.</p>'}
+    </div>
+    <div class="analytics-card">
+      <h3>Session History</h3>
+      ${histHTML || '<p style="color:var(--text2);font-size:13px">No sessions yet.</p>'}
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn-secondary" onclick="if(confirm('Reset all stats?')){localStorage.clear();location.reload();}">Reset All Data</button>
+    </div>`;
+}
+
+// Override showScreen to trigger analytics render
+const _showScreen = showScreen;
+window.showScreen = function(id) {
+  _showScreen(id);
+  if(id==='analytics') renderAnalytics();
+  if(id==='home') initHome();
+};
+</script>
+</body>
+</html>
