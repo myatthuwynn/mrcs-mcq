@@ -614,6 +614,80 @@
     .topic-grid { grid-template-columns: 1fr; }
     .report-grid { grid-template-columns: repeat(3,1fr); }
   }
+
+  /* ── SYNC ── */
+  .sync-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 6px 0;
+  }
+  .sync-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+  .sync-dot.synced  { background: var(--green); }
+  .sync-dot.syncing { background: var(--yellow); animation: pulse 1s infinite; }
+  .sync-dot.error   { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .settings-card h3 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .input-field {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: monospace;
+    margin-bottom: 10px;
+  }
+  .input-field:focus { outline: none; border-color: var(--accent); }
+  .input-field::placeholder { color: var(--text3); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-sm {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    flex: 1;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-sm.accent:hover { opacity: 0.85; }
+  .msg-box {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    display: none;
+  }
+  .msg-box.ok  { background: rgba(46,204,113,0.12); color: var(--green); display:block; }
+  .msg-box.err { background: rgba(231,76,60,0.12);  color: var(--red);   display:block; }
 </style>
 </head>
 <body>
@@ -625,8 +699,51 @@
 
 <nav>
   <div class="nav-logo">MRCS MCQ</div>
-  <div class="nav-stats" id="nav-stats"></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="sync-status" id="sync-status"><div class="sync-dot" id="sync-dot"></div><span id="sync-label"></span></div>
+    <div class="nav-stats" id="nav-stats"></div>
+  </div>
 </nav>
+
+<!-- SETTINGS -->
+<div class="screen" id="screen-settings">
+  <div class="setup-header">
+    <button class="btn-back" onclick="showScreen('home')">← Back</button>
+    <h2>Settings &amp; Sync</h2>
+  </div>
+  <div class="settings-card">
+    <h3>☁️ GitHub Gist Sync</h3>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6">
+      Syncs your stats, history and streaks across all devices via a private GitHub Gist.<br>
+      Requires a GitHub Personal Access Token (PAT) with <strong style="color:var(--text)">gist</strong> scope.
+    </p>
+    <input class="input-field" id="pat-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+    <div class="btn-row">
+      <button class="btn-sm accent" onclick="saveToken()">Save Token</button>
+      <button class="btn-sm" onclick="testSync()">Test Connection</button>
+    </div>
+    <div class="msg-box" id="token-msg"></div>
+  </div>
+  <div class="settings-card">
+    <h3>🔄 Manual Sync</h3>
+    <div class="sync-status" style="margin-bottom:12px" id="sync-status-detail">
+      <div class="sync-dot" id="sync-dot2"></div>
+      <span id="sync-label2">Not configured</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn-sm accent" onclick="pushToGist()">⬆ Push to Cloud</button>
+      <button class="btn-sm" onclick="pullFromGist()">⬇ Pull from Cloud</button>
+    </div>
+    <div class="msg-box" id="sync-msg"></div>
+  </div>
+  <div class="settings-card">
+    <h3>⚠️ Danger Zone</h3>
+    <div class="btn-row">
+      <button class="btn-sm" onclick="if(confirm('Clear all local data?')) {localStorage.clear();location.reload();}">Clear Local Data</button>
+      <button class="btn-sm" onclick="exportData()">Export JSON</button>
+    </div>
+  </div>
+</div>
 
 <!-- HOME -->
 <div class="screen active" id="screen-home">
@@ -771,6 +888,9 @@
   <button class="bnav-btn" onclick="showScreen('analytics')" id="bnav-analytics">
     <span class="bicon">📊</span>Stats
   </button>
+  <button class="bnav-btn" onclick="showScreen('settings')" id="bnav-settings">
+    <span class="bicon">⚙️</span>Sync
+  </button>
 </div>
 
 <script>
@@ -800,6 +920,8 @@ window.addEventListener('load', async () => {
     initHome();
     buildTopicGrid();
     updateNavStats();
+    autoSync();
+    updateSettingsStatus();
   } catch(e) {
     document.getElementById('loading').innerHTML = '<p style="color:#e74c3c;padding:20px;text-align:center">Failed to load questions.json<br>Make sure the file is in the same folder.</p>';
   }
@@ -1265,7 +1387,222 @@ window.showScreen = function(id) {
   _showScreen(id);
   if(id==='analytics') renderAnalytics();
   if(id==='home') initHome();
+  if(id==='settings') updateSettingsStatus();
 };
+
+// ─── GIST SYNC ───────────────────────────────────────────
+const GIST_FILENAME = 'mrcs_mcq_data.json';
+
+function getToken() { return localStorage.getItem('mrcs_gist_token') || ''; }
+function getGistId() { return localStorage.getItem('mrcs_gist_id') || ''; }
+
+function setSyncStatus(state, label) {
+  // state: idle | syncing | synced | error
+  ['sync-dot','sync-dot2'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) { el.className = 'sync-dot ' + (state==='idle'?'':state==='syncing'?'syncing':state==='synced'?'synced':'error'); }
+  });
+  ['sync-label','sync-label2'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = label;
+  });
+}
+
+function saveToken() {
+  const token = document.getElementById('pat-input').value.trim();
+  if(!token || !token.startsWith('ghp_')) {
+    showMsg('token-msg','err','Token must start with ghp_');
+    return;
+  }
+  localStorage.setItem('mrcs_gist_token', token);
+  document.getElementById('pat-input').value = '';
+  showMsg('token-msg','ok','Token saved. Testing connection…');
+  testSync();
+}
+
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.className = 'msg-box ' + type;
+  el.textContent = text;
+  if(type==='ok') setTimeout(()=>{ el.className='msg-box'; }, 4000);
+}
+
+async function testSync() {
+  const token = getToken();
+  if(!token) { showMsg('token-msg','err','No token saved yet.'); return; }
+  setSyncStatus('syncing','Testing…');
+  try {
+    const res = await fetch('https://api.github.com/user', {
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.v3+json' }
+    });
+    if(!res.ok) throw new Error('Invalid token');
+    const user = await res.json();
+    setSyncStatus('synced', user.login + ' ✓');
+    showMsg('token-msg','ok','Connected as ' + user.login + '. Push or Pull to sync.');
+    updateSettingsStatus();
+  } catch(e) {
+    setSyncStatus('error','Auth failed');
+    showMsg('token-msg','err','Connection failed. Check your token.');
+  }
+}
+
+function getLocalData() {
+  return {
+    topicStats,
+    history,
+    streakDays,
+    lastSync: new Date().toISOString()
+  };
+}
+
+function applyRemoteData(data) {
+  if(data.topicStats) { topicStats = data.topicStats; saveData('topicStats', topicStats); }
+  if(data.history)    { history    = data.history;    saveData('history', history); }
+  if(data.streakDays) { streakDays = data.streakDays; saveData('streakDays', streakDays); }
+}
+
+async function pushToGist() {
+  const token = getToken();
+  if(!token) { showMsg('sync-msg','err','No token. Go to Settings and save your token first.'); return; }
+  setSyncStatus('syncing','Pushing…');
+  showMsg('sync-msg','ok','Pushing to cloud…');
+  try {
+    const payload = JSON.stringify(getLocalData(), null, 2);
+    const body = {
+      description: 'MRCS MCQ Study Data',
+      public: false,
+      files: { [GIST_FILENAME]: { content: payload } }
+    };
+    let res, gistId = getGistId();
+    if(gistId) {
+      res = await fetch('https://api.github.com/gists/' + gistId, {
+        method: 'PATCH',
+        headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+    } else {
+      res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+    }
+    if(!res.ok) throw new Error('Push failed: ' + res.status);
+    const gist = await res.json();
+    localStorage.setItem('mrcs_gist_id', gist.id);
+    localStorage.setItem('mrcs_last_sync', new Date().toISOString());
+    setSyncStatus('synced','Synced ' + new Date().toLocaleTimeString());
+    showMsg('sync-msg','ok','✓ Pushed successfully at ' + new Date().toLocaleTimeString());
+    updateSettingsStatus();
+  } catch(e) {
+    setSyncStatus('error','Push failed');
+    showMsg('sync-msg','err','Push failed: ' + e.message);
+  }
+}
+
+async function pullFromGist() {
+  const token = getToken();
+  if(!token) { showMsg('sync-msg','err','No token saved.'); return; }
+  setSyncStatus('syncing','Pulling…');
+  showMsg('sync-msg','ok','Pulling from cloud…');
+  try {
+    let gistId = getGistId();
+    if(!gistId) {
+      // Find gist by filename
+      const res = await fetch('https://api.github.com/gists', {
+        headers: { Authorization: 'token ' + token }
+      });
+      const gists = await res.json();
+      const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+      if(!found) { showMsg('sync-msg','err','No existing data found. Push first from another device.'); setSyncStatus('idle',''); return; }
+      gistId = found.id;
+      localStorage.setItem('mrcs_gist_id', gistId);
+    }
+    const res = await fetch('https://api.github.com/gists/' + gistId, {
+      headers: { Authorization: 'token ' + token }
+    });
+    if(!res.ok) throw new Error('Pull failed: ' + res.status);
+    const gist = await res.json();
+    const raw = gist.files[GIST_FILENAME]?.content;
+    if(!raw) throw new Error('No data file in Gist');
+    const data = JSON.parse(raw);
+    applyRemoteData(data);
+    localStorage.setItem('mrcs_last_sync', new Date().toISOString());
+    setSyncStatus('synced','Synced ' + new Date().toLocaleTimeString());
+    showMsg('sync-msg','ok','✓ Pulled successfully. Stats updated.');
+    updateSettingsStatus();
+    initHome();
+    updateNavStats();
+  } catch(e) {
+    setSyncStatus('error','Pull failed');
+    showMsg('sync-msg','err','Pull failed: ' + e.message);
+  }
+}
+
+async function autoSync() {
+  // On app load: silently pull if token exists
+  const token = getToken();
+  if(!token) { setSyncStatus('idle',''); return; }
+  setSyncStatus('syncing','Syncing…');
+  try {
+    let gistId = getGistId();
+    if(!gistId) {
+      const res = await fetch('https://api.github.com/gists', { headers: { Authorization: 'token ' + token } });
+      const gists = await res.json();
+      const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+      if(found) { gistId = found.id; localStorage.setItem('mrcs_gist_id', gistId); }
+    }
+    if(!gistId) { setSyncStatus('idle','Ready to push'); return; }
+    const res = await fetch('https://api.github.com/gists/' + gistId, { headers: { Authorization: 'token ' + token } });
+    if(!res.ok) throw new Error();
+    const gist = await res.json();
+    const raw = gist.files[GIST_FILENAME]?.content;
+    if(raw) {
+      const remote = JSON.parse(raw);
+      const remoteTime = remote.lastSync ? new Date(remote.lastSync) : new Date(0);
+      const localTime  = localStorage.getItem('mrcs_last_sync') ? new Date(localStorage.getItem('mrcs_last_sync')) : new Date(0);
+      if(remoteTime > localTime) {
+        applyRemoteData(remote);
+        localStorage.setItem('mrcs_last_sync', new Date().toISOString());
+        initHome(); updateNavStats();
+      }
+    }
+    setSyncStatus('synced','Synced ' + new Date().toLocaleTimeString());
+  } catch(e) {
+    setSyncStatus('error','Sync error');
+  }
+}
+
+function updateSettingsStatus() {
+  const token = getToken();
+  const lastSync = localStorage.getItem('mrcs_last_sync');
+  const el2 = document.getElementById('sync-label2');
+  if(el2) {
+    if(!token) { el2.textContent = 'Not configured — enter token above'; }
+    else if(lastSync) { el2.textContent = 'Last synced: ' + new Date(lastSync).toLocaleString(); }
+    else { el2.textContent = 'Token saved — not yet synced'; }
+  }
+  const patInput = document.getElementById('pat-input');
+  if(patInput && token) patInput.placeholder = 'Token saved (●●●●●●●●)';
+}
+
+function exportData() {
+  const data = getLocalData();
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'mrcs_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// Auto-push after each session finishes
+const _finishSession = finishSession;
+window.finishSession = function() {
+  _finishSession();
+  setTimeout(() => { if(getToken()) pushToGist(); }, 500);
+};
+
 </script>
 </body>
 </html>
